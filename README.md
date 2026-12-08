@@ -13,7 +13,7 @@
   Hermes reads the sheet, suggests the columns worth adding, and explains what the answers add up to.
   Any Hermes chat can read your grids too. You decide what runs, and nothing an agent writes lands until you approve it.
 
-  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.10</sub>
+  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.11</sub>
 
   <br /><br />
 
@@ -129,7 +129,7 @@ Sheets handles the small things that make a sheet worth opening again:
 - **Run all** fills columns in dependency order, and the red count on a column header retries only the failed cells.
 - A fill interrupted by a restart comes back as paused rows that resume where they stopped.
 - Saved views reopen a filter, sort, and handoff by name. Opening one changes nothing and costs nothing.
-- A grid can start from your Hermes chats, installed skills, scheduled jobs, or a folder you grant.
+- A grid can start from your Hermes chats, installed skills, scheduled jobs (routines in the redesigned Desktop), or a folder you grant.
 - Export writes an Excel workbook or a CSV, whichever you name in the save dialog. Number columns stay numbers in Excel, and text that starts with `=` stays text. Both keep research sources in a `<column>_sources` column next to each answer.
 - The format bar above the grid sets bold, italic, text colour, fill and alignment on the cells you pick. Click a cell, shift-click to pick a block, or stretch the pick over a whole column or row. Cmd B and Cmd I work too.
 - A column can show its numbers as plain numbers, pounds, dollars, euros, yen or percentages, with the decimal places you choose. The format changes what a cell shows and never what it holds, so formulas, sorting and totals are unaffected, and a total reads the way its column does.
@@ -159,9 +159,9 @@ From the command line:
 hermes plugins install Adolanium/hermes-sheets
 ```
 
-Or in Hermes Desktop, open **Capabilities › Plugins › Install from Git** and paste `https://github.com/Adolanium/hermes-sheets`.
+Or in Hermes Desktop, open **Hermes Market › Plugins › Install from Git** (**Capabilities › Plugins** in the classic interface) and paste `https://github.com/Adolanium/hermes-sheets`.
 
-A desktop plugin installed from the command line starts switched off. Open **Capabilities › Plugins**, find **Sheets**, and switch it on. If it doesn't appear in the sidebar, quit Hermes Desktop completely and open it again. The chat tools load in the next chat you start.
+A desktop plugin installed from the command line starts switched off. Open **Hermes Market › Plugins** (**Capabilities › Plugins** in the classic interface), find **Sheets**, and switch it on. If its button doesn't appear in the sidebar, quit Hermes Desktop completely and open it again. The chat tools load in the next chat you start.
 
 ### More than one Hermes profile
 
@@ -173,7 +173,7 @@ Opening and saving files and the chat tools go through the agent half of the plu
 hermes -p <profile> plugins install Adolanium/hermes-sheets
 ```
 
-Then switch it on in **Capabilities › Plugins** while that profile is selected. In a profile without it, the page says its backend is not running there.
+Then switch it on in **Hermes Market › Plugins** (**Capabilities › Plugins** in the classic interface) while that profile is selected. The redesigned Desktop calls profiles agents. In a profile without it, the page says its backend is not running there.
 
 ### Open it
 
