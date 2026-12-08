@@ -89,7 +89,22 @@ const MESSAGES = {
     'fmt.column': 'Column',
     'fmt.row': 'Row',
     'fmt.clear': 'Clear',
-    'fmt.hint': 'Click a cell to format it. Shift-click picks a block.'
+    'fmt.hint': 'Click a cell to format it. Shift-click picks a block.',
+    'import.modelNote': 'Uses your Hermes gateway and your configured models.',
+    'source.chats.empty': 'This profile has no saved conversations yet.',
+    'source.skills.description': 'Every skill installed in this profile, with its category.',
+    'source.skills.empty': 'This profile has no skills installed.',
+    'source.jobs.label': 'scheduled jobs',
+    'source.jobs.description': 'Scheduled jobs with their schedule, last status, last error, and next run.',
+    'source.jobs.empty': 'This profile has no scheduled jobs.',
+    'source.jobs.name': 'Hermes scheduled jobs',
+    'grid.gone': 'This grid is no longer stored in the current Hermes profile.',
+    'share.body': 'Off until you turn it on. When on, any Hermes chat can read your grids and suggest changes, which wait here for your review, and a copy of each grid is kept in the plugin data of the Hermes profile you are in. Turning it off deletes the copies, in each other profile the next time you open Hermes on it.',
+    'share.missing': "Sheets' chat tools aren't running in this Hermes profile. Hermes installs and switches on plugins for each profile separately, so install Sheets for this profile too and switch it on in Capabilities > Plugins.",
+    'run.concurrencyBody': 'How many rows are asked in parallel while a column fills. Higher finishes sooner and leans harder on your gateway. Lower is gentler and easier to watch.',
+    'backend.off': "Sheets' backend isn't running in this Hermes profile. Hermes installs and switches on plugins for each profile separately, so install Sheets for this profile and switch it on in Capabilities > Plugins, then try again.",
+    'suite.dataOff': 'Data did not take the table. Switch the Data plugin on in Capabilities > Plugins, then try again.',
+    'suite.boardOff': 'Whiteboard did not take the rows. Switch the Whiteboard plugin on in Capabilities > Plugins, then try again.'
   },
   zh: {
     nav: '表格',
@@ -126,7 +141,64 @@ const MESSAGES = {
     'fmt.column': '整列',
     'fmt.row': '整行',
     'fmt.clear': '清除',
-    'fmt.hint': '点击单元格设置格式。按住 Shift 点击可以选中一块。'
+    'fmt.hint': '点击单元格设置格式。按住 Shift 点击可以选中一块。',
+    'import.modelNote': '使用你的 Hermes 网关和你配置的模型。',
+    'source.chats.empty': '这个配置还没有保存的对话。',
+    'source.skills.description': '这个配置里安装的每个技能，以及它的类别。',
+    'source.skills.empty': '这个配置没有安装技能。',
+    'source.jobs.label': '定时任务',
+    'source.jobs.description': '定时任务及其计划、上次状态、上次错误和下次运行时间。',
+    'source.jobs.empty': '这个配置没有定时任务。',
+    'source.jobs.name': 'Hermes 定时任务',
+    'grid.gone': '这张表已不再保存在当前的 Hermes 配置里。',
+    'share.body': '默认关闭，由你开启。开启后，任何 Hermes 对话都能读取你的表格并建议修改，修改会在这里等你审阅；每张表格的副本会保存在你当前所用 Hermes 配置的插件数据里。关闭后会删除这些副本，其他配置里的副本会在你下次在该配置中打开 Hermes 时删除。',
+    'share.missing': 'Sheets 的对话工具没有在这个 Hermes 配置里运行。Hermes 为每个配置分别安装和开启插件，请也为这个配置安装 Sheets，并在“能力 > 插件”中开启。',
+    'run.concurrencyBody': '填充一列时同时询问多少行。越高完成得越快，对网关的压力也越大；越低越温和，也更容易观察。',
+    'backend.off': 'Sheets 的后端没有在这个 Hermes 配置里运行。Hermes 为每个配置分别安装和开启插件，请为这个配置安装 Sheets，并在“能力 > 插件”中开启，然后重试。',
+    'suite.dataOff': 'Data 没有接收这张表。请在“能力 > 插件”中开启 Data 插件，然后重试。',
+    'suite.boardOff': 'Whiteboard 没有接收这些行。请在“能力 > 插件”中开启 Whiteboard 插件，然后重试。'
+  }
+}
+
+/** The redesigned shell names things differently (agents for profiles,
+ *  routines for scheduled jobs, machines for gateways, Hermes Market for
+ *  Capabilities). Only the strings whose words differ are here: Hermes merges
+ *  them over the bundles above in that shell, and classic reads the bundles as
+ *  they are. */
+const REDESIGN = {
+  en: {
+    'import.modelNote': 'Uses your Hermes machine and your configured models.',
+    'source.chats.empty': 'This agent has no saved chats yet.',
+    'source.skills.description': 'Every skill installed for this agent, with its category.',
+    'source.skills.empty': 'This agent has no skills installed.',
+    'source.jobs.label': 'routines',
+    'source.jobs.description': 'Routines with their schedule, last status, last error, and next run.',
+    'source.jobs.empty': 'This agent has no routines.',
+    'source.jobs.name': 'Hermes routines',
+    'grid.gone': 'This grid is no longer stored for the current agent.',
+    'share.body': 'Off until you turn it on. When on, any Hermes chat can read your grids and suggest changes, which wait here for your review, and a copy of each grid is kept in the plugin data of the agent you are using. Turning it off deletes the copies, for each other agent the next time you open Hermes on it.',
+    'share.missing': "Sheets' chat tools aren't running for this agent. Hermes installs and switches on plugins for each agent separately, so install Sheets for this agent too and switch it on in Hermes Market > Plugins.",
+    'run.concurrencyBody': 'How many rows are asked in parallel while a column fills. Higher finishes sooner and leans harder on your Hermes machine. Lower is gentler and easier to watch.',
+    'backend.off': "Sheets' backend isn't running for this agent. Hermes installs and switches on plugins for each agent separately, so install Sheets for this agent and switch it on in Hermes Market > Plugins, then try again.",
+    'suite.dataOff': 'Data did not take the table. Switch the Data plugin on in Hermes Market > Plugins, then try again.',
+    'suite.boardOff': 'Whiteboard did not take the rows. Switch the Whiteboard plugin on in Hermes Market > Plugins, then try again.'
+  },
+  zh: {
+    'import.modelNote': '使用你的 Hermes 机器和你配置的模型。',
+    'source.chats.empty': '这个智能体还没有保存的对话。',
+    'source.skills.description': '为这个智能体安装的每个技能，以及它的类别。',
+    'source.skills.empty': '这个智能体没有安装技能。',
+    'source.jobs.label': '例行任务',
+    'source.jobs.description': '例行任务及其计划、上次状态、上次错误和下次运行时间。',
+    'source.jobs.empty': '这个智能体没有例行任务。',
+    'source.jobs.name': 'Hermes 例行任务',
+    'grid.gone': '这张表已不再为当前智能体保存。',
+    'share.body': '默认关闭，由你开启。开启后，任何 Hermes 对话都能读取你的表格并建议修改，修改会在这里等你审阅；每张表格的副本会保存在你当前所用智能体的插件数据里。关闭后会删除这些副本，其他智能体的副本会在你下次为它打开 Hermes 时删除。',
+    'share.missing': 'Sheets 的对话工具没有为这个智能体运行。Hermes 为每个智能体分别安装和开启插件，请也为这个智能体安装 Sheets，并在“Hermes Market > 插件”中开启。',
+    'run.concurrencyBody': '填充一列时同时询问多少行。越高完成得越快，对 Hermes 机器的压力也越大；越低越温和，也更容易观察。',
+    'backend.off': 'Sheets 的后端没有为这个智能体运行。Hermes 为每个智能体分别安装和开启插件，请为这个智能体安装 Sheets，并在“Hermes Market > 插件”中开启，然后重试。',
+    'suite.dataOff': 'Data 没有接收这张表。请在“Hermes Market > 插件”中开启 Data 插件，然后重试。',
+    'suite.boardOff': 'Whiteboard 没有接收这些行。请在“Hermes Market > 插件”中开启 Whiteboard 插件，然后重试。'
   }
 }
 
@@ -261,14 +333,15 @@ const T = {
   rule: { borderColor: 'var(--ui-stroke-secondary)' },
   mono: { fontFamily: 'var(--font-mono, ui-monospace, monospace)' },
   head: { background: 'var(--ui-bg-quaternary)' },
-  /** A contributed ROUTE renders over the workspace pane, and the chat view is
-   *  still painted underneath it. Without an opaque background of its own the
-   *  transcript shows through wherever this page's content stops. Core's own
-   *  pages set the same token (kanban's board root is
-   *  `bg-(--ui-surface-background)`), but inline rather than as a utility
-   *  class, because Tailwind is build-time and a disk plugin can't rely on an
-   *  arbitrary class existing in the app's compiled CSS. */
-  surface: { background: 'var(--ui-surface-background)' }
+  /** A contributed ROUTE renders over the workspace pane, and in the
+   *  redesigned shell the chat stays mounted underneath it, so the page keeps
+   *  an opaque background of its own. The redesign paints its pages with
+   *  --ui-editor-surface-background (the navy page surface); classic leaves
+   *  that token transparent, so the classic --ui-surface-background shows
+   *  through the top layer there. Inline rather than a utility class, because
+   *  Tailwind is build-time and a disk plugin can't rely on an arbitrary class
+   *  existing in the app's compiled CSS. */
+  surface: { background: 'linear-gradient(var(--ui-editor-surface-background, transparent), var(--ui-editor-surface-background, transparent)), var(--ui-surface-background)' }
 }
 
 const CELL_TONE = {
@@ -3980,27 +4053,33 @@ const HERMES_SOURCES = [
         sessions = live?.sessions ?? []
       }
 
-      return { ...chatSourceTable(sessions), empty: 'This profile has no saved conversations yet.', name: 'Hermes chats' }
+      return { ...chatSourceTable(sessions), empty: tr('source.chats.empty'), name: 'Hermes chats' }
     }
   },
   {
-    description: 'Every skill installed in this profile, with its category.',
+    get description() {
+      return tr('source.skills.description')
+    },
     id: 'skills',
     label: 'skills',
     load: async () => ({
       ...skillSourceTable(await profileRequest('skills.manage', { action: 'list' })),
-      empty: 'This profile has no skills installed.',
+      empty: tr('source.skills.empty'),
       name: 'Hermes skills'
     })
   },
   {
-    description: 'Scheduled jobs with their schedule, last status, last error, and next run.',
+    get description() {
+      return tr('source.jobs.description')
+    },
     id: 'jobs',
-    label: 'scheduled jobs',
+    get label() {
+      return tr('source.jobs.label')
+    },
     load: async () => ({
       ...jobSourceTable(await profileRequest('cron.manage', { action: 'list', include_disabled: true })),
-      empty: 'This profile has no scheduled jobs.',
-      name: 'Hermes scheduled jobs'
+      empty: tr('source.jobs.empty'),
+      name: tr('source.jobs.name')
     })
   },
   {
@@ -6193,7 +6272,7 @@ async function pickedFile(action, body, fallback) {
   try {
     answer = await pluginRest(`/picked-file/${action}`, { body, method: 'POST' })
   } catch {
-    throw new Error("Sheets' backend isn't running in this Hermes profile. Hermes installs and switches on plugins for each profile separately, so install Sheets for this profile and switch it on in Capabilities > Plugins, then try again.")
+    throw new Error(tr('backend.off'))
   }
 
   if (!answer?.ok) {
@@ -6388,9 +6467,10 @@ const GOLD_HUE = 41
 const DISPLAY = "'Collapse', ui-serif, Georgia, serif"
 
 const CSS = `
-.sheets-top { position: relative; z-index: 2; min-height: 46px; background: var(--ui-surface-background); }
+.sheets-page { --sheets-float: var(--ui-bg-elevated, var(--ui-surface-background)); container: sheets-page / inline-size; }
+.sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; }
 .sheets-stage, .sheets-start > .sheets-scroll { background-color: hsl(40 44% 95.5%); background-image: radial-gradient(hsl(232 26% 17% / .16) 1px, transparent 1.3px); background-size: 22px 22px; }
-:root.dark .sheets-stage, :root.dark .sheets-start > .sheets-scroll { background-color: hsl(228 13% 12%); background-image: radial-gradient(hsl(40 30% 90% / .14) 1px, transparent 1.3px); }
+:root.dark .sheets-stage, :root.dark .sheets-start > .sheets-scroll { background-color: transparent; background-image: radial-gradient(hsl(40 30% 90% / .14) 1px, transparent 1.3px); }
 .sheets-desk { --sheets-ink: ${INK}; display: flex; flex: 1; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; padding: 20px 26px 22px; }
 :root.dark .sheets-desk { --sheets-ink: hsl(40 36% 92%); }
 .sheets-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; color: var(--sheets-ink); }
@@ -6401,7 +6481,9 @@ const CSS = `
 .sheets-page .sheets-gold:not(:disabled) { color: hsl(${GOLD_HUE} 70% 28%) !important; border: 1px solid hsl(${GOLD_HUE} 70% 58% / .6) !important; background: hsl(${GOLD_HUE} 92% 62% / .2) !important; }
 .sheets-page .sheets-gold:not(:disabled):hover { background: hsl(${GOLD_HUE} 92% 62% / .34) !important; }
 :root.dark .sheets-page .sheets-gold:not(:disabled) { color: hsl(${GOLD_HUE} 92% 72%) !important; }
-@media (max-width: 720px) { .sheets-desk { padding: 14px 12px 14px; } }
+@container sheets-page (max-width: 560px) { .sheets-desk { padding: 14px 12px 14px; } }
+/* A narrow page has no room beside the grid for the Ask panel, so it floats over the grid's right side instead of squeezing it. */
+@container sheets-page (max-width: 640px) { .sheets-stage { position: relative; } .sheets-stage > .sheets-ask { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: min(100%, 360px) !important; box-shadow: -18px 0 30px -22px hsl(232 40% 8% / .6); } }
 .sheets-page ::selection { background: color-mix(in srgb, var(--ui-accent) 28%, transparent); color: var(--ui-text-primary); }
 .sheets-page input, .sheets-page textarea { caret-color: var(--ui-accent); }
 .sheets-row { transition: background 120ms ease; }
@@ -6452,7 +6534,7 @@ const CSS = `
 .sheets-rule-dot { width: 14px; height: 14px; margin-top: 2px; border-radius: 4px; border: 1px solid; flex-shrink: 0; }
 .sheets-rule-form { display: grid; gap: 8px; padding: 9px; border-radius: 10px; background: color-mix(in srgb, var(--ui-text-primary) 4%, transparent); }
 .sheets-ask-sheet { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--ui-text-primary) 26%, transparent); }
-.sheets-ask-sheet > div { display: grid; gap: 10px; width: min(440px, calc(100% - 48px)); padding: 18px; border-radius: 14px; border: 1px solid var(--ui-stroke-secondary); background: var(--ui-surface-background); box-shadow: 0 18px 50px color-mix(in srgb, var(--ui-text-primary) 22%, transparent); }
+.sheets-ask-sheet > div { display: grid; gap: 10px; width: min(440px, calc(100% - 48px)); padding: 18px; border-radius: 14px; border: 1px solid var(--ui-stroke-secondary); background: var(--sheets-float); box-shadow: 0 18px 50px color-mix(in srgb, var(--ui-text-primary) 22%, transparent); }
 .sheets-ask-list { display: grid; gap: 5px; max-height: 300px; overflow: auto; }
 .sheets-ask-item { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--ui-stroke-secondary); color: var(--ui-text-primary); font-size: 12.5px; text-align: left; transition: background 120ms ease; }
 .sheets-ask-item:hover { background: color-mix(in srgb, var(--ui-accent) 12%, transparent); }
@@ -6683,10 +6765,10 @@ const CSS = `
   overflow: hidden;
   border: 1px solid var(--ui-stroke-secondary);
   border-radius: 10px;
-  background: var(--ui-surface-background);
+  background: var(--ui-bg-card, var(--ui-surface-background));
   color: var(--ui-text-primary);
 }
-.sheets-chat-card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sheets-chat-card table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
 .sheets-chat-card th, .sheets-chat-card td {
   overflow: hidden;
   padding: .42rem .55rem;
@@ -6708,12 +6790,12 @@ const CSS = `
 .sheets-chat-card tbody tr:hover { background: color-mix(in srgb, var(--ui-text-primary) 4%, transparent); }
 .sheets-select {
   width: 100%;
-  background: var(--ui-surface-background);
+  background: var(--sheets-float);
   color: var(--ui-text-primary);
   border-color: var(--ui-stroke-secondary);
 }
 .sheets-select:focus-visible { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
-.sheets-select option { background: var(--ui-surface-background); color: var(--ui-text-primary); }
+.sheets-select option { background: var(--sheets-float); color: var(--ui-text-primary); }
 .sheets-update-source { grid-template-columns: minmax(18rem, 1fr) minmax(16rem, .7fr); }
 .sheets-update-keys { grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr) minmax(16rem, 1.25fr); }
 .sheets-workflow-row {
@@ -6727,7 +6809,7 @@ const CSS = `
 }
 .sheets-workflow-row:last-child { border-bottom: 1px solid var(--ui-stroke-secondary); }
 .sheets-workflow-row:hover { background: color-mix(in srgb, var(--ui-text-primary) 3%, transparent); }
-@media (max-width: 900px) {
+@container sheets-page (max-width: 720px) {
   .sheets-start-stage { grid-template-columns: 1fr; }
   .sheets-proof { border-top: 1px solid var(--ui-stroke-secondary); border-left: 0; }
   .sheets-update-source, .sheets-update-keys { grid-template-columns: 1fr; }
@@ -6735,7 +6817,7 @@ const CSS = `
   .sheets-workflow-row { grid-template-columns: 2rem minmax(0, 1fr) auto; }
   .sheets-workflow-prompt { grid-column: 2 / -1; }
 }
-@media (max-width: 620px) {
+@container sheets-page (max-width: 480px) {
   .sheets-start-title { font-size: 2rem; }
   .sheets-build-row { flex-wrap: wrap; }
   .sheets-proof-row { grid-template-columns: minmax(9rem, 1.3fr) minmax(5.5rem, .8fr); }
@@ -8476,7 +8558,7 @@ function sendToData(grid, rowIds) {
   const detail = suiteFire(SUITE_TABLE, { ...table, from: 'sheets', taken: false, to: 'data' })
 
   if (detail.taken !== true) {
-    throw new Error('Data did not take the table. Switch the Data plugin on in Capabilities > Plugins, then try again.')
+    throw new Error(tr('suite.dataOff'))
   }
 
   return table.rows.length
@@ -8518,7 +8600,7 @@ function sendToBoard(grid, rowIds) {
   const detail = suiteFire('hermes-suite:notes', { from: 'sheets', notes, taken: false, title: String(grid.name || 'Sheet').slice(0, 60), to: 'whiteboard' })
 
   if (detail.taken !== true) {
-    throw new Error('Whiteboard did not take the rows. Switch the Whiteboard plugin on in Capabilities > Plugins, then try again.')
+    throw new Error(tr('suite.boardOff'))
   }
 
   return notes.length
@@ -9709,7 +9791,7 @@ function TranscriptGrid({ attrs }) {
             jsx('span', { className: 'font-medium', style: T.primary, children: 'Grid unavailable' }),
             jsx('span', {
               style: T.tertiary,
-              children: 'This grid is no longer stored in the current Hermes profile.'
+              children: tr('grid.gone')
             })
           ]
         })
@@ -11091,7 +11173,7 @@ function ImportPanel() {
                   style: T.quaternary,
                   children: [
                     jsx(icons.Lock, { className: 'size-3.5 shrink-0' }),
-                    jsx('span', { children: 'Uses your Hermes gateway and your configured models.' })
+                    jsx('span', { children: t('import.modelNote') })
                   ]
                 })
               ]
@@ -15667,6 +15749,7 @@ function ChatProposalCard({ busy, entry, grid, onToggle, open }) {
 }
 
 function ChatAccessSetting() {
+  const t = usePluginI18n('sheets')
   const sharing = useValue($chatSharing)
   const bridge = useValue($chatBridge)
 
@@ -15689,13 +15772,13 @@ function ChatAccessSetting() {
             className: 'mt-1 block leading-relaxed',
             style: T.tertiary,
             children:
-              'Off until you turn it on. When on, any Hermes chat can read your grids and suggest changes, which wait here for your review, and a copy of each grid is kept in the plugin data of the Hermes profile you are in. Turning it off deletes the copies, in each other profile the next time you open Hermes on it.'
+              t('share.body')
           }),
           bridge === 'missing'
             ? jsx('span', {
                 className: 'mt-1 block leading-relaxed',
                 style: T.accent,
-                children: "Sheets' chat tools aren't running in this Hermes profile. Hermes installs and switches on plugins for each profile separately, so install Sheets for this profile too and switch it on in Capabilities > Plugins."
+                children: t('share.missing')
               })
             : null
         ]
@@ -15705,6 +15788,7 @@ function ChatAccessSetting() {
 }
 
 function RunSettings({ disabled }) {
+  const t = usePluginI18n('sheets')
   const concurrency = useValue($concurrency)
 
   return jsxs(Popover, {
@@ -15736,7 +15820,7 @@ function RunSettings({ disabled }) {
                   className: 'text-xs leading-relaxed',
                   style: T.tertiary,
                   children:
-                    'How many rows are asked in parallel while a column fills. Higher finishes sooner and leans harder on your gateway. Lower is gentler and easier to watch.'
+                    t('run.concurrencyBody')
                 })
               ]
             }),
@@ -16877,7 +16961,9 @@ export default {
   description: 'An agentic spreadsheet. Ask for a sheet or bring your own, and Hermes answers in every column.',
   register(ctx) {
     if (ctx.i18n) {
-      ctx.i18n.register(Object.fromEntries(Object.entries(MESSAGES).map(([locale, flat]) => [locale, messageTree(flat)])))
+      const trees = bundles => Object.fromEntries(Object.entries(bundles).map(([locale, flat]) => [locale, messageTree(flat)]))
+
+      ctx.i18n.register(trees(MESSAGES), { redesign: trees(REDESIGN) })
       tr = ctx.i18n.t
     }
 

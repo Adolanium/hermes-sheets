@@ -86,7 +86,8 @@ if (undeclared.length) {
 // 4. Every icons.X must exist in the app's icon module.
 const iconSource = fs.readFileSync(path.join(APP, 'lib/icons.ts'), 'utf8')
 const iconsUsed = [...new Set([...src.matchAll(/icons\.([A-Z][A-Za-z0-9]*)/g)].map(m => m[1]))]
-const missingIcons = iconsUsed.filter(name => !new RegExp(`^\\s+${name}\\b`, 'm').test(iconSource))
+// The module has listed them both as object keys and, since 0.23, as `export const Name = shellIcon(...)`.
+const missingIcons = iconsUsed.filter(name => !new RegExp(`^(\\s+|export const )${name}\\b`, 'm').test(iconSource))
 
 if (missingIcons.length) {
   note('icon not in app set', missingIcons.join(', '))
