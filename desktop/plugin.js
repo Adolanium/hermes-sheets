@@ -6468,7 +6468,7 @@ const DISPLAY = "'Collapse', ui-serif, Georgia, serif"
 
 const CSS = `
 .sheets-page { --sheets-float: var(--ui-bg-elevated, var(--ui-surface-background)); container: sheets-page / inline-size; }
-.sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; }
+.sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; padding-right: calc(var(--hermes-titlebar-controls-width, 132px)) !important; }
 .sheets-stage, .sheets-start > .sheets-scroll { background-color: hsl(40 44% 95.5%); background-image: radial-gradient(hsl(232 26% 17% / .16) 1px, transparent 1.3px); background-size: 22px 22px; }
 :root.dark .sheets-stage, :root.dark .sheets-start > .sheets-scroll { background-color: transparent; background-image: radial-gradient(hsl(40 30% 90% / .14) 1px, transparent 1.3px); }
 .sheets-desk { --sheets-ink: ${INK}; display: flex; flex: 1; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; padding: 20px 26px 22px; }
