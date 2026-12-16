@@ -6468,7 +6468,11 @@ const DISPLAY = "'Collapse', ui-serif, Georgia, serif"
 
 const CSS = `
 .sheets-page { --sheets-float: var(--ui-bg-elevated, var(--ui-surface-background)); container: sheets-page / inline-size; }
-.sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; }
+.sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; padding-right: calc(0.75rem + var(--window-controls-right, 0px)) !important; }
+/* In a compact pane, move the row below the caption buttons only when present. */
+@container sheets-page (max-width: 520px) {
+  .sheets-top { margin-top: min(var(--window-controls-right, 0px), max(42px, var(--window-native-top, 0px))); padding-right: 0.75rem !important; }
+}
 .sheets-stage, .sheets-start > .sheets-scroll { background-color: hsl(40 44% 95.5%); background-image: radial-gradient(hsl(232 26% 17% / .16) 1px, transparent 1.3px); background-size: 22px 22px; }
 :root.dark .sheets-stage, :root.dark .sheets-start > .sheets-scroll { background-color: transparent; background-image: radial-gradient(hsl(40 30% 90% / .14) 1px, transparent 1.3px); }
 .sheets-desk { --sheets-ink: ${INK}; display: flex; flex: 1; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; padding: 20px 26px 22px; }
