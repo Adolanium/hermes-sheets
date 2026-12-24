@@ -6468,6 +6468,8 @@ const DISPLAY = "'Collapse', ui-serif, Georgia, serif"
 
 const CSS = `
 .sheets-page { --sheets-float: var(--ui-bg-elevated, var(--ui-surface-background)); container: sheets-page / inline-size; }
+/* Hermes 1.0.7 and later already places a plugin page below the caption buttons, so reserve nothing there. */
+[data-plugin-page] .sheets-page { --window-controls-right: 0px; }
 .sheets-top { position: relative; z-index: 2; min-height: 46px; background: transparent; padding-right: calc(0.75rem + var(--window-controls-right, 0px)) !important; }
 /* In a compact pane, move the row below the caption buttons only when present. */
 @container sheets-page (max-width: 520px) {
