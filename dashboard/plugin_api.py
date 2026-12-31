@@ -14,83 +14,105 @@ import importlib.util
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, HTTPException
 
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load(name: str, filename: str):
-    module = sys.modules.get(name)
-    if module is None:
-        spec = importlib.util.spec_from_file_location(name, PLUGIN_DIR / filename)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        spec.loader.exec_module(module)
+    """Always from the file: Hermes runs this one again after an update."""
+    spec = importlib.util.spec_from_file_location(name, PLUGIN_DIR / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
     return module
 
 
-def _store():
-    return _load("hermes_sheets_store", "store.py")
+store = _load("hermes_sheets_store", "store.py")
+picked = _load("hermes_sheets_picked", "picked.py")
+
+routes = APIRouter()
+# What Hermes hands build_router. Its ``services`` belong to the profile of the current request.
+_dashboard = None
 
 
-def _picked():
-    return _load("hermes_sheets_picked", "picked.py")
+class _Backend:
+    """Hermes mounts the router ``build_router`` returns."""
+
+    def build_router(self, dashboard):
+        global _dashboard
+        _dashboard = dashboard
+        return routes
 
 
-router = APIRouter()
+dashboard_backend = _Backend()
 
 
-@router.get("/inbox")
+def _data_dir() -> Path:
+    """The data folder of the profile this request is for."""
+    try:
+        path = _dashboard.services.data_dir
+    except RuntimeError as exc:  # the plugin is not switched on in that profile
+        raise HTTPException(404, str(exc)) from None
+    return store.make_data_dir(path)
+
+
+def _hermes_home() -> Path:
+    """That profile's Hermes home, which picked files may not be in."""
+    return _data_dir().parent.parent
+
+
+@routes.get("/inbox")
 def inbox() -> dict:
-    return {"entries": _store().Inbox().list()}
+    return {"entries": store.Inbox(_data_dir()).list()}
 
 
-@router.post("/inbox/{entry_id}/ack")
+@routes.post("/inbox/{entry_id}/ack")
 def ack(entry_id: str) -> dict:
-    return {"removed": _store().Inbox().ack(entry_id)}
+    return {"removed": store.Inbox(_data_dir()).ack(entry_id)}
 
 
-@router.post("/sharing")
+@routes.post("/sharing")
 def sharing(body: dict = Body(...)) -> dict:
-    grids = _store().Grids()
+    grids = store.Grids(_data_dir())
     grids.set_sharing(bool(body.get("on")))
     return grids.sharing()
 
 
-@router.put("/grids/{grid_id}")
+@routes.put("/grids/{grid_id}")
 def put_grid(grid_id: str, body: dict = Body(...)) -> dict:
-    grids = _store().Grids()
+    grids = store.Grids(_data_dir())
     if not grids.sharing()["on"] or str(body.get("id")) != grid_id:
         return {"stored": False}
     return {"stored": grids.put(body)}
 
 
-@router.delete("/grids/{grid_id}")
+@routes.delete("/grids/{grid_id}")
 def delete_grid(grid_id: str) -> dict:
-    return {"removed": _store().Grids().remove(grid_id)}
+    return {"removed": store.Grids(_data_dir()).remove(grid_id)}
 
 
-@router.post("/grids/prune")
+@routes.post("/grids/prune")
 def prune(body: dict = Body(...)) -> dict:
     keep = body.get("keep") if isinstance(body.get("keep"), list) else []
-    return {"removed": _store().Grids().prune([str(k) for k in keep])}
+    return {"removed": store.Grids(_data_dir()).prune([str(k) for k in keep])}
 
 
-@router.post("/picked-file/read")
+@routes.post("/picked-file/read")
 def read_picked_file(body: dict = Body(...)) -> dict:
-    return _picked().read_text(body.get("path"), _store().hermes_home())
+    return picked.read_text(body.get("path"), _hermes_home())
 
 
-@router.post("/picked-file/table")
+@routes.post("/picked-file/table")
 def read_picked_table(body: dict = Body(...)) -> dict:
-    return _picked().read_table(body.get("path"), body.get("sheet"), _store().hermes_home())
+    return picked.read_table(body.get("path"), body.get("sheet"), _hermes_home())
 
 
-@router.post("/picked-file/write")
+@routes.post("/picked-file/write")
 def write_picked_file(body: dict = Body(...)) -> dict:
-    return _picked().write_text(body.get("path"), body.get("text"), _store().hermes_home())
+    return picked.write_text(body.get("path"), body.get("text"), _hermes_home())
 
 
-@router.post("/picked-file/xlsx")
+@routes.post("/picked-file/xlsx")
 def write_picked_workbook(body: dict = Body(...)) -> dict:
-    return _picked().write_xlsx(body.get("path"), body.get("sheet"), _store().hermes_home())
+    return picked.write_xlsx(body.get("path"), body.get("sheet"), _hermes_home())

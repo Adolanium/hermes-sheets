@@ -4,12 +4,15 @@ the page's inbox. They never write to a grid copy except for a grid the agent ju
 import importlib.util
 import json
 import re
+import shutil
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from xml.etree import ElementTree
 
 import pytest
+from hermes_sdk.testing import TestHost
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -24,7 +27,7 @@ def _package():
     return sys.modules[name]
 
 
-_package()
+plugin = _package().plugin
 from hermes_sheets_under_test import picked, store, tools  # noqa: E402
 
 GRID = {
@@ -47,8 +50,8 @@ GRID = {
 
 
 @pytest.fixture(autouse=True)
-def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+def home(tmp_path):
+    store.use_data_dir(tmp_path / "plugin-data" / "sheets")
     grids = store.Grids()
     grids.set_sharing(True)
     grids.put(GRID)
@@ -195,36 +198,36 @@ def test_picked_file_read_is_limited_to_text_outside_hermes_home(tmp_path, home)
     sheet = outside / "reports.CSV"
     sheet.write_bytes("a,b\r\n1,caf\u00e9\r\n".encode("utf-8"))
 
-    read = picked.read_text(str(sheet), store.hermes_home())
+    read = picked.read_text(str(sheet), home)
     assert read["ok"] and read["text"] == "a,b\r\n1,caf\u00e9\r\n"
     assert read["truncated"] is False and read["binary"] is False
 
     big = outside / "big.csv"
     big.write_bytes(b"x" * (picked.MAX_READ_BYTES + 1))
-    assert picked.read_text(str(big), store.hermes_home()) | {"bytes": 0} == {
+    assert picked.read_text(str(big), home) | {"bytes": 0} == {
         "ok": True, "path": str(big), "text": "", "truncated": True, "binary": False, "bytes": 0}
 
     blob = outside / "blob.txt"
     blob.write_bytes(b"\x00\x01binary")
-    assert picked.read_text(str(blob), store.hermes_home())["binary"] is True
+    assert picked.read_text(str(blob), home)["binary"] is True
 
     secret = outside / "id_rsa"
     secret.write_text("key")
-    assert "only reads" in picked.read_text(str(secret), store.hermes_home())["error"]
-    assert picked.read_text("reports.csv", store.hermes_home())["ok"] is False
-    assert picked.read_text(None, store.hermes_home())["ok"] is False
-    assert picked.read_text(str(outside / "gone.csv"), store.hermes_home())["ok"] is False
+    assert "only reads" in picked.read_text(str(secret), home)["error"]
+    assert picked.read_text("reports.csv", home)["ok"] is False
+    assert picked.read_text(None, home)["ok"] is False
+    assert picked.read_text(str(outside / "gone.csv"), home)["ok"] is False
 
     inside = home / "logs.log"
     inside.write_text("private")
-    assert "Hermes home" in picked.read_text(str(inside), store.hermes_home())["error"]
+    assert "Hermes home" in picked.read_text(str(inside), home)["error"]
 
     link = outside / "alias.csv"
     try:
         link.symlink_to(secret)
     except OSError:
         return
-    assert "only reads" in picked.read_text(str(link), store.hermes_home())["error"]
+    assert "only reads" in picked.read_text(str(link), home)["error"]
 
 
 def test_picked_file_read_accepts_only_the_browser_pickers_staged_copy(tmp_path, home):
@@ -232,22 +235,22 @@ def test_picked_file_read_accepts_only_the_browser_pickers_staged_copy(tmp_path,
     uploads.mkdir()
     staged = uploads / "web-0123456789abcdef-hk_tasks.csv"
     staged.write_text("a,b\n1,2\n")
-    read = picked.read_text(str(staged), store.hermes_home())
+    read = picked.read_text(str(staged), home)
     assert read["ok"] and read["text"] == "a,b\n1,2\n"
 
     # Only reads: an export never lands in the staging folder.
-    assert "Hermes home" in picked.write_text(str(uploads / "web-0123456789abcdef-out.csv"), "x", store.hermes_home())["error"]
+    assert "Hermes home" in picked.write_text(str(uploads / "web-0123456789abcdef-out.csv"), "x", home)["error"]
 
     for name in ("web-xyz-hk_tasks.csv", "hk_tasks.csv", "web-0123456789abcdef-.env"):
         other = uploads / name
         other.write_text("a,b\n")
-        assert picked.read_text(str(other), store.hermes_home())["ok"] is False
+        assert picked.read_text(str(other), home)["ok"] is False
 
     nested = uploads / "deeper"
     nested.mkdir()
     deep = nested / "web-0123456789abcdef-hk_tasks.csv"
     deep.write_text("a,b\n")
-    assert "Hermes home" in picked.read_text(str(deep), store.hermes_home())["error"]
+    assert "Hermes home" in picked.read_text(str(deep), home)["error"]
 
     private = home / "memories.csv"
     private.write_text("secret\n")
@@ -256,7 +259,7 @@ def test_picked_file_read_accepts_only_the_browser_pickers_staged_copy(tmp_path,
         link.symlink_to(private)
     except OSError:
         return
-    assert "Hermes home" in picked.read_text(str(link), store.hermes_home())["error"]
+    assert "Hermes home" in picked.read_text(str(link), home)["error"]
 
 
 def test_picked_file_write_is_limited_to_exports_outside_hermes_home(tmp_path, home):
@@ -264,18 +267,18 @@ def test_picked_file_write_is_limited_to_exports_outside_hermes_home(tmp_path, h
     outside.mkdir()
     target = outside / "sheet.csv"
 
-    written = picked.write_text(str(target), "a,b\r\n1,2\r\n", store.hermes_home())
+    written = picked.write_text(str(target), "a,b\r\n1,2\r\n", home)
     assert written == {"ok": True, "path": str(target), "bytes": 10}
     assert target.read_bytes() == b"a,b\r\n1,2\r\n"
 
-    assert picked.write_text(str(outside / "audit.json"), "{}\n", store.hermes_home())["ok"] is True
-    assert "only writes" in picked.write_text(str(outside / "run.sh"), "x", store.hermes_home())["error"]
-    assert picked.write_text(str(outside / "missing" / "sheet.csv"), "x", store.hermes_home())["ok"] is False
-    assert picked.write_text(str(target), None, store.hermes_home())["ok"] is False
-    assert picked.write_text("sheet.csv", "x", store.hermes_home())["ok"] is False
+    assert picked.write_text(str(outside / "audit.json"), "{}\n", home)["ok"] is True
+    assert "only writes" in picked.write_text(str(outside / "run.sh"), "x", home)["error"]
+    assert picked.write_text(str(outside / "missing" / "sheet.csv"), "x", home)["ok"] is False
+    assert picked.write_text(str(target), None, home)["ok"] is False
+    assert picked.write_text("sheet.csv", "x", home)["ok"] is False
 
     config = home / "config.json"
-    assert "Hermes home" in picked.write_text(str(config), "{}", store.hermes_home())["error"]
+    assert "Hermes home" in picked.write_text(str(config), "{}", home)["error"]
     assert not config.exists()
 
 
@@ -304,7 +307,7 @@ def test_picked_workbook_is_a_valid_xlsx_with_numbers_and_safe_text(tmp_path, ho
         "rows": [["Acme & Co", "120", "=HYPERLINK(\"http://x\")"], ["Globex", "n/a", "bell\x07 <b>"], ["Short"]],
     }
 
-    written = picked.write_xlsx(str(target), sheet, store.hermes_home())
+    written = picked.write_xlsx(str(target), sheet, home)
     assert written["ok"] is True and written["bytes"] > 0
     parts = _workbook_parts(target)
     assert set(parts) == {"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels",
@@ -326,10 +329,10 @@ def test_picked_workbook_refuses_wrong_targets_and_empty_sheets(tmp_path, home):
     outside = tmp_path.parent / f"{tmp_path.name}-xlsx-bad"
     outside.mkdir()
     sheet = {"name": "x", "columns": [{"name": "a"}], "rows": [["1"]]}
-    assert "only writes" in picked.write_xlsx(str(outside / "grid.csv"), sheet, store.hermes_home())["error"]
-    assert "Hermes home" in picked.write_xlsx(str(home / "grid.xlsx"), sheet, store.hermes_home())["error"]
-    assert picked.write_xlsx(str(outside / "grid.xlsx"), {"columns": [], "rows": []}, store.hermes_home())["ok"] is False
-    assert picked.write_xlsx(str(outside / "grid.xlsx"), None, store.hermes_home())["ok"] is False
+    assert "only writes" in picked.write_xlsx(str(outside / "grid.csv"), sheet, home)["error"]
+    assert "Hermes home" in picked.write_xlsx(str(home / "grid.xlsx"), sheet, home)["error"]
+    assert picked.write_xlsx(str(outside / "grid.xlsx"), {"columns": [], "rows": []}, home)["ok"] is False
+    assert picked.write_xlsx(str(outside / "grid.xlsx"), None, home)["ok"] is False
     assert picked._column_letter(0) == "A" and picked._column_letter(25) == "Z" and picked._column_letter(26) == "AA"
 
 
@@ -375,7 +378,7 @@ def test_picked_workbook_carries_number_formats_and_cell_looks(tmp_path, home):
         ],
     }
 
-    assert picked.write_xlsx(str(target), sheet, store.hermes_home())["ok"] is True
+    assert picked.write_xlsx(str(target), sheet, home)["ok"] is True
     parts = _workbook_parts(target)
     styles, data = parts["xl/styles.xml"], parts["xl/worksheets/sheet1.xml"]
     ElementTree.fromstring(styles)
@@ -395,7 +398,7 @@ def test_picked_workbook_carries_number_formats_and_cell_looks(tmp_path, home):
     assert re.search(r'<c r="B4" s="\d+"/>', data)
     assert "<f>" not in data
 
-    back = picked.read_table(str(target), None, store.hermes_home())
+    back = picked.read_table(str(target), None, home)
     assert back["ok"] is True and back["sheets"] == ["Cart"]
     assert back["rows"][0] == ["item", "price", "margin", "units", "odd"]
     assert back["rows"][1] == ["Latte", "£3.40", "18%", 1200, "$5.00"]
@@ -434,35 +437,176 @@ def test_picked_workbook_reads_one_visible_sheet_and_never_runs_a_formula(tmp_pa
     target = _outside(tmp_path, "read") / "week.xlsx"
     _two_sheet_workbook(target)
 
-    first = picked.read_table(str(target), None, store.hermes_home())
+    first = picked.read_table(str(target), None, home)
     assert first["ok"] is True and first["sheets"] == ["Sales", "Notes"] and first["sheet"] == "Sales"
     assert first["rows"] == [["day", "cups", "", ""], ["Monday", 41, "", "true"], ["", 41.5, "", ""]]
-    assert picked.read_table(str(target), "Notes", store.hermes_home())["rows"] == [["note"]]
+    assert picked.read_table(str(target), "Notes", home)["rows"] == [["note"]]
     # A hidden sheet cannot be asked for by name.
-    assert picked.read_table(str(target), "Secret", store.hermes_home())["sheet"] == "Sales"
+    assert picked.read_table(str(target), "Secret", home)["sheet"] == "Sales"
 
 
 def test_picked_workbook_reader_refuses_what_it_should(tmp_path, home, monkeypatch):
     outside = _outside(tmp_path, "refuse")
     broken = outside / "broken.xlsx"
     broken.write_bytes(b"not a zip at all")
-    assert "not an Excel workbook" in picked.read_table(str(broken), None, store.hermes_home())["error"]
+    assert "not an Excel workbook" in picked.read_table(str(broken), None, home)["error"]
 
     dtd = outside / "dtd.xlsx"
     _two_sheet_workbook(dtd, extra='<!DOCTYPE x [<!ENTITY a "b">]>')
-    assert picked.read_table(str(dtd), None, store.hermes_home())["ok"] is False
+    assert picked.read_table(str(dtd), None, home)["ok"] is False
 
-    assert "only reads" in picked.read_table(str(outside / "old.xls"), None, store.hermes_home())["error"]
-    inside = store.hermes_home() / "week.xlsx"
+    assert "only reads" in picked.read_table(str(outside / "old.xls"), None, home)["error"]
+    inside = home / "week.xlsx"
     inside.parent.mkdir(parents=True, exist_ok=True)
     _two_sheet_workbook(inside)
-    assert "Hermes home" in picked.read_table(str(inside), None, store.hermes_home())["error"]
+    assert "Hermes home" in picked.read_table(str(inside), None, home)["error"]
 
     good = outside / "good.xlsx"
     _two_sheet_workbook(good)
     monkeypatch.setattr(picked, "MAX_COLUMNS", 2)
     # A sheet wider than the limit is reported, not quietly narrowed.
-    assert picked.read_table(str(good), None, store.hermes_home())["truncated"] is True
+    assert picked.read_table(str(good), None, home)["truncated"] is True
     monkeypatch.setattr(picked, "MAX_COLUMNS", 60)
     monkeypatch.setattr(picked, "MAX_TABLE_BYTES", 10)
-    assert "over 8 MB" in picked.read_table(str(good), None, store.hermes_home())["error"]
+    assert "over 8 MB" in picked.read_table(str(good), None, home)["error"]
+
+
+# --- the plugin inside Hermes ---------------------------------------------------------------------
+
+
+def test_the_model_is_offered_the_tools_as_written():
+    published = {tool.name: tool.schema for tool in plugin.tools}
+    written = (tools.LIST_SCHEMA, tools.READ_SCHEMA, tools.PROPOSE_SCHEMA, tools.CREATE_SCHEMA)
+    # The SDK spells out "nothing is required", which Hermes also adds before it sends a schema to a model.
+    assert published == {s["name"]: {"description": s["description"], "parameters": {"required": [], **s["parameters"]}} for s in written}
+    assert {tool.toolset for tool in plugin.tools} == {"sheets"}
+
+
+def test_a_call_with_the_usual_slips_still_works():
+    """Hermes used to repair these before the plugin saw them. sdk_tools.py does it now."""
+    cell = {"row": "r1", "column": "urgency", "value": "high", "reason": "Checkout is down", "sure": True}
+    with TestHost(plugin, plugin_id="sheets") as host:
+        grids = store.Grids()
+        grids.set_sharing(True)
+        grids.put(GRID)
+        assert (host.services.data_dir / "sharing.json").exists()
+
+        for cells in ([cell], cell, json.dumps([cell])):
+            answer = json.loads(host.call_tool("sheets_propose", {"grid": "g1abc", "summary": "s", "cells": cells}))
+            assert answer["ok"] and answer["sent"]["cells"] == 1
+        for slip, rows in (({"where": {"Customer": "Acme"}}, ["r1"]), ({"where": '{"customer": "Acme"}'}, ["r1"]),
+                           ({"limit": "1"}, ["r1"]), ({"limit": "1", "offset": "1"}, ["r2"]),
+                           ({"limit": None, "offset": None}, ["r1", "r2", "r3"])):
+            read = json.loads(host.call_tool("sheets_read", {"grid": "g1abc", **slip}))
+            assert [row["row"] for row in read["rows"]] == rows, slip
+
+
+def test_the_tools_never_fall_back_to_another_folder(tmp_path, monkeypatch):
+    """A folder without a sharing switch counts as shared, so the wrong one must be an error."""
+    monkeypatch.setattr(store, "_root", None)
+    with pytest.raises(RuntimeError):
+        tools.sheets_list({})
+    gone = tmp_path / "deleted-profile"
+    store.use_data_dir(gone / "plugin-data" / "sheets")
+    with pytest.raises(FileNotFoundError):
+        tools.sheets_list({})
+    assert not gone.exists()
+
+
+def _page(folder=ROOT / "dashboard"):
+    """The page's backend as Hermes loads it: on its own, without starting the plugin."""
+    spec = importlib.util.spec_from_file_location("hermes_sheets_page_under_test", folder / "plugin_api.py")
+    page = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(page)
+    return page
+
+
+def _serve(page, home):
+    """Requests from the profile at ``home`` come next."""
+    page.dashboard_backend.build_router(SimpleNamespace(services=SimpleNamespace(data_dir=home / "plugin-data" / "sheets")))
+
+
+def test_the_page_and_the_tools_share_one_folder_and_one_switch(home):
+    page = _page()
+    _serve(page, home)
+    assert page.put_grid("new1", {**GRID, "id": "new1"}) == {"stored": True}
+    assert {g["grid"] for g in call(tools.sheets_list)["grids"]} == {"g1abc", "new1"}
+
+    assert page.sharing({"on": False})["on"] is False
+    assert "Chat access is off" in call(tools.sheets_list)["error"]
+    assert page.put_grid("new1", {**GRID, "id": "new1"}) == {"stored": False}
+
+    # Another profile's request, answered by the same process.
+    other = home / "profiles" / "work"
+    other.mkdir(parents=True)
+    _serve(page, other)
+    page.sharing({"on": True})
+    assert page.put_grid("new2", {**GRID, "id": "new2"}) == {"stored": True}
+    assert (other / "plugin-data" / "sheets" / "grids" / "new2.json").exists()
+    assert "Chat access is off" in call(tools.sheets_list)["error"]
+
+
+@pytest.fixture
+def profiles(tmp_path, monkeypatch):
+    """One Hermes process with the plugin switched on in two profiles: their homes, and a way to work as one."""
+    # `python -m pytest` puts this repository first, where tools.py would hide Hermes' own package `tools`.
+    monkeypatch.setattr(sys, "path", [entry for entry in sys.path if Path(entry).resolve() != ROOT])
+    from agent.runtime_scope import bind_state, scope_for_profile
+    from hermes_cli.plugins import get_plugin_manager
+
+    def in_profile(home, work, *args, **kwargs):
+        with bind_state(scope_for_profile(home)):
+            return work(*args, **kwargs)
+
+    homes = tmp_path / "hermes", tmp_path / "hermes" / "profiles" / "work"
+    monkeypatch.setenv("HERMES_HOME", str(homes[0]))
+    for home in homes:
+        shutil.copytree(ROOT, home / "plugins" / "sheets", ignore=shutil.ignore_patterns(".git", "desktop*", "docs", "tests"))
+        (home / "config.yaml").write_text("plugins:\n  enabled: [sheets]\n")
+        in_profile(home, lambda: get_plugin_manager().discover_and_load())
+    return homes, in_profile
+
+
+def test_two_profiles_in_one_process_keep_their_own_grids(profiles):
+    """One Hermes process can serve several profiles. Each has its own folder and its own switch."""
+    from tools.registry import registry
+
+    (first, second), in_profile = profiles
+
+    def create(home, name):
+        return json.loads(in_profile(home, registry.dispatch, "sheets_create", {"name": name, "columns": ["a"], "rows": [[1]]}))
+
+    folders = [home / "plugin-data" / "sheets" for home in (first, second)]
+    for home in (first, second, first):
+        assert create(home, home.name)["ok"]
+    assert [[entry["name"] for entry in store.Inbox(folder).list()] for folder in folders] == [["hermes", "hermes"], ["work"]]
+    assert [[grid["name"] for grid in store.Grids(folder).all()] for folder in folders] == [["hermes", "hermes"], ["work"]]
+
+    store.Grids(folders[1]).set_sharing(False)
+    assert "Chat access is off" in create(second, "blocked")["error"]
+    assert create(first, "still on")["ok"]
+
+
+def test_hermes_serves_the_page_from_the_profile_that_asks(profiles):
+    from fastapi import HTTPException
+    from hermes_cli.plugin_events import dashboard_router
+    from hermes_cli.plugin_sdk.dashboard import LocalDashboard
+
+    homes, in_profile = profiles
+    for home in homes:
+        folder = home / "plugins" / "sheets" / "dashboard"
+        page = _page(folder)
+        dashboard_router(page, "sheets", LocalDashboard("sheets", folder))
+        assert in_profile(home, page.inbox)["entries"] == []
+        store.Inbox(home / "plugin-data" / "sheets").put({"id": "w0123456789ab"})
+        assert in_profile(home, page.inbox)["entries"] == [{"id": "w0123456789ab"}]
+        # Switched off in that profile.
+        (home / "config.yaml").write_text("plugins:\n  enabled: []\n")
+        with pytest.raises(HTTPException, match="not active in this profile") as refused:
+            in_profile(home, page.inbox)
+        assert refused.value.status_code == 404
+
+
+def test_the_page_runs_the_files_of_an_update():
+    """Hermes runs plugin_api.py again after an update, in the same process."""
+    assert _page().store is not _page().store

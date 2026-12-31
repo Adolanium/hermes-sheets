@@ -13,7 +13,7 @@
   Hermes reads the sheet, suggests the columns worth adding, and explains what the answers add up to.
   Any Hermes chat can read your grids too. You decide what runs, and nothing an agent writes lands until you approve it.
 
-  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.12</sub>
+  <sub>POWERED BY <a href="https://github.com/NousResearch/hermes-agent">HERMES AGENT</a> &nbsp;·&nbsp; COMMUNITY PLUGIN &nbsp;·&nbsp; VERSION 0.1.13</sub>
 
   <br /><br />
 
@@ -218,7 +218,7 @@ Two things reach past that storage, and each starts with a click from you.
 
 ## Compatibility
 
-Sheets needs Hermes 0.22.6 or later. It uses the desktop plugin SDK and standard gateway methods, and it works around a few missing ones. When `session.set_hidden` is missing, hidden sessions are created hidden instead.
+Sheets needs Hermes 1.1.0 or later. It uses the desktop plugin SDK and standard gateway methods, and it works around a few missing ones. When `session.set_hidden` is missing, hidden sessions are created hidden instead.
 
 It is checked by hand on macOS with Hermes Desktop 0.22.7. Windows and Linux use the same code path but haven't been checked by hand yet. The plugin file is about 600 KB, which Desktop 0.21.6 and later load (older shells stopped at 512 KiB).
 
@@ -244,6 +244,8 @@ node --test --test-force-exit tests/workspace.test.mjs
 python -m pytest tests/test_tools.py
 hermes plugins validate .
 ```
+
+The Python tests need Hermes 1.1.0 or newer in the same Python environment.
 
 `check.mjs` catches what a disk plugin can't survive: a stray import specifier, an icon the app doesn't ship, a hardcoded color, or a file over the size limit. The test suite runs the actual plugin against a simulated SDK and covers import, coercion, fills, research cells, insights, write-back, new columns and rows, chat proposals, receipts, and audit export. `tests/test_tools.py` covers the chat tools: reading, filters, the sharing switch, and how proposals are checked before they are sent. It also covers the backend that reads and writes a picked file, including the Excel workbook it builds, with its formats and cell looks, and the workbooks it reads.
 
